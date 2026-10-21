@@ -200,6 +200,8 @@ export class OpenAIRateLimitingService {
                 throw err;
             }
 
+            console.error(err);
+
             const delay = Math.min(60_000, this.config.baseBackoffMs * (2 ** attempt));
             const jitter = Math.random() * 300;
 
