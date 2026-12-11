@@ -1,5 +1,17 @@
 import { ModuleRef } from '@nestjs/core';
-import { IAITool, ToolHandler, IToolCall } from './types';
+import { IAITool, ToolHandler, IToolCall, ILLMChunk, IPromptEnchantment } from './types';
+
+export interface IToolEntry {
+    definition: IAITool;
+    handler: ToolHandler;
+    continueAfterBatch?: (
+        streamingTools: { read: (chunk: ILLMChunk) => void, end: () => void },
+        // `any`: entries arrive from consuming packages, each resolving its own @nestjs/core copy
+        moduleRef: any,
+        toolOptions?: any
+    ) => Promise<void>;
+    enchantments?: IPromptEnchantment[];
+}
 
 export class ToolManager {
     private toolHandlers: Map<string, ToolHandler> = new Map();
@@ -40,6 +52,12 @@ export class ToolManager {
         for (const key of Object.keys(toolHandlers)) {
             this.toolHandlers.set(key, toolHandlers[key]);
         }
+    }
+
+    addToolEntry(entry: IToolEntry): void {
+        // Add (not replace): keep the registered tools and handlers, merge this entry in
+        this.tools = [...this.tools.filter(tool => tool.name !== entry.definition.name), entry.definition];
+        this.toolHandlers.set(entry.definition.name, entry.handler);
     }
 
     async callTools<T = unknown, O = unknown>(tools: IToolCall[], moduleRef: ModuleRef, aiToolOptions?: O): Promise<T[]> {

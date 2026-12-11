@@ -19,7 +19,7 @@ import {
     EmbedLoader
 } from './inc/types';
 import { IChainCallOutput } from './inc/types';
-import { ToolManager } from './inc/tool-manager';
+import { ToolManager, IToolEntry } from './inc/tool-manager';
 import { InputOutputManager } from './inc/input-output-manager';
 import { ModelExecutionManager } from './inc/model-execution-manager';
 import { VariableStorageManager } from './inc/variable-storage-manager';
@@ -62,6 +62,11 @@ class RWSPrompt implements IPromptInstance {
 
     registerToolHandlers(toolHandlers: { [key: string]: ToolHandler }): void {
         this.toolManager.registerToolHandlers(toolHandlers);
+    }
+
+    addToolEntry(entry: IToolEntry): RWSPrompt {
+        this.toolManager.addToolEntry(entry);
+        return this;
     }
 
     clearTools(): void {
